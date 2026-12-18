@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Showcase | Monarch of the Moon</title>
+  <meta name="description" content="Explore Monarch of the Moon tarot-inspired art, stickers, apparel and keepsakes in interactive 3D." />
+  <meta name="theme-color" content="#0c0714" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%99%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://api.monarchofthemoon.shop" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shop.css?v=3" />
+  <script src="shop.js?v=4" defer></script>
+  <style>
+    :root {
+      --bg: #0c0714;
+      --card: #150e24;
+      --card-2: #1d1332;
+      --gold: #d4af37;
+      --gold-soft: #b8924a;
+      --violet: #52287a;
+      --text: #f4efe6;
+      --muted: #b5a8c9;
+      --border: rgba(212, 175, 55, 0.28);
+    }
+    body {
+      background: radial-gradient(circle at 20% 0%, #22123d 0%, var(--bg) 55%, #07040d 100%);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+    }
+    .hero-bar {
+      text-align: center;
+      padding: 1.6rem 1rem 0.6rem;
+    }
+    .hero-bar h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      color: var(--gold);
+      font-size: clamp(1.6rem, 3.2vw, 2.35rem);
+      margin-bottom: 0.35rem;
+    }
+    .hero-bar p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .showcase-grid {
+      max-width: 1180px;
+      margin: 1.4rem auto 2.5rem;
+      padding: 0 1.2rem;
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 1.8rem;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .showcase-grid { grid-template-columns: 1fr; }
+    }
+    .stage-box {
+      background: linear-gradient(160deg, rgba(29,19,50,0.9), rgba(12,7,20,0.96));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.15rem;
+      box-shadow: 0 20px 55px rgba(0,0,0,0.6);
+    }
+    .viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      border-radius: 12px;
+      background: radial-gradient(circle at center, #211339 0%, #090510 100%);
+      border: 1px solid rgba(212,175,55,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1100px;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    .viewport:active { cursor: grabbing; }
+    .product-3d {
+      position: relative;
+      max-width: 88%;
+      max-height: 88%;
+      transform-style: preserve-3d;
+      transition: transform 0.08s ease-out;
+      will-change: transform;
+    }
+    .product-3d img {
+      display: block;
+      max-width: 100%;
+      max-height: 52vh;
+      object-fit: contain;
+      border-radius: 10px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.75);
+      pointer-events: none;
+    }
+    .sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .viewport:hover .sheen { opacity: 1; }
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(12,7,20,0.82);
+      color: var(--gold);
+      font-size: 1.4rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: 0.2s;
+    }
+    .nav-btn:hover { background: var(--violet); border-color: var(--gold); }
+    .nav-prev { left: 10px; }
+    .nav-next { right: 10px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.9rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid rgba(212,175,55,0.16);
+      font-size: 0.8rem;
+    }
+    .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .ctrl-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.4rem 0.7rem;
+      cursor: pointer;
+      font-size: 0.78rem;
+      transition: 0.18s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active {
+      background: var(--violet);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .zoom-wrap { display: flex; align-items: center; gap: 0.45rem; color: var(--muted); }
+    input[type="range"] { accent-color: var(--gold); width: 100px; }
+    .angles-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.8rem;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .angle-thumb {
+      width: 58px;
+      height: 58px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 2px solid transparent;
+      cursor: pointer;
+      opacity: 0.7;
+      transition: 0.2s;
+      background: #090510;
+      flex-shrink: 0;
+    }
+    .angle-thumb.active, .angle-thumb:hover {
+      border-color: var(--gold);
+      opacity: 1;
+    }
+    .info-box {
+      background: linear-gradient(160deg, rgba(21,14,36,0.92), rgba(12,7,20,0.96));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.6rem;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .counter {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--gold-soft);
+    }
+    .prod-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+      color: var(--text);
+      margin: 0.45rem 0 0.35rem;
+      line-height: 1.25;
+    }
+    .prod-price {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 0.9rem;
+    }
+    .prod-desc {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+      margin-bottom: 1.4rem;
+    }
+    .shop-cta {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 0.9rem 1.3rem;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #d4af37, #a87e2a);
+      color: #0c0714;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: transform 0.18s, box-shadow 0.18s;
+    }
+    .shop-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(212,175,55,0.4);
+    }
+    .hint {
+      margin-top: 1rem;
+      font-size: 0.78rem;
+      color: #9384ad;
+      line-height: 1.5;
+    }
+    .strip-wrap {
+      max-width: 1180px;
+      margin: 0 auto 3rem;
+      padding: 0 1.2rem;
+    }
+    .strip-label {
+      font-size: 0.76rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      margin-bottom: 0.7rem;
+    }
+    .strip {
+      display: flex;
+      gap: 0.8rem;
+      overflow-x: auto;
+      padding-bottom: 0.6rem;
+    }
+    .strip-item {
+      width: 112px;
+      flex-shrink: 0;
+      background: var(--card);
+      border: 1px solid rgba(212,175,55,0.2);
+      border-radius: 10px;
+      padding: 0.45rem;
+      cursor: pointer;
+      transition: 0.2s;
+      text-align: center;
+    }
+    .strip-item.active, .strip-item:hover {
+      border-color: var(--gold);
+      background: var(--card-2);
+      transform: translateY(-2px);
+    }
+    .strip-item img {
+      width: 100%;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #090510;
+    }
+    .strip-item span {
+      display: block;
+      margin-top: 0.35rem;
+      font-size: 0.72rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body data-page="showcase">
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="./"><span>&#9790;</span>Monarch of the Moon</a>
+      <a class="cartlink" href="cart.html">Cart <span class="count" data-count>0</span></a>
+    </div>
+  </header>
+
+  <section class="hero-bar">
+    <h1>Interactive 3D Product Showcase</h1>
+    <p>Drag to tilt, scroll to zoom, inspect every angle, and click through to shop.</p>
+  </section>
+
+  <main class="showcase-grid">
+    <section class="stage-box">
+      <div class="viewport" id="viewport">
+        <button class="nav-btn nav-prev" id="prevBtn" aria-label="Previous product">&#8249;</button>
+        <div class="product-3d" id="product3d">
+          <img id="mainImg" src="" alt="Product preview" />
+          <div class="sheen" id="sheen"></div>
+        </div>
+        <button class="nav-btn nav-next" id="nextBtn" aria-label="Next product">&#8250;</button>
+      </div>
+
+      <div class="controls">
+        <div class="btn-row">
+          <button class="ctrl-btn active" id="modeTilt">3D Tilt</button>
+          <button class="ctrl-btn" id="modePan">Pan / Move</button>
+          <button class="ctrl-btn" id="autoOrbit">Auto-Orbit</button>
+          <button class="ctrl-btn" id="resetView">Reset</button>
+        </div>
+        <div class="zoom-wrap">
+          <span>Zoom</span>
+          <input type="range" id="zoomSlider" min="1" max="3.5" step="0.05" value="1" />
+          <span id="zoomLabel">1.0x</span>
+        </div>
+      </div>
+
+      <div class="angles-bar" id="anglesBar"></div>
+    </section>
+
+    <aside class="info-box">
+      <div class="counter" id="counter">Loading live products...</div>
+      <h2 class="prod-title" id="prodTitle">—</h2>
+      <div class="prod-price" id="prodPrice"></div>
+      <p class="prod-desc" id="prodDesc"></p>
+      <a class="shop-cta" id="prodLink" href="./">View &amp; Shop This Piece</a>
+      <p class="hint">
+        <strong>Tip:</strong> Drag on the product to tilt it in 3D, scroll or use the slider to zoom in (1x–3.5x), switch to <em>Pan / Move</em> to inspect details, or click the angle thumbnails below.
+      </p>
+    </aside>
+  </main>
+
+  <section class="strip-wrap">
+    <div class="strip-label">All Monarch of the Moon Pieces</div>
+    <div class="strip" id="strip"></div>
+  </section>
+
+  <footer class="muted">
+    <div class="wrap">
+      <p class="serif gold" style="font-size:1.05rem">Monarch of the Moon</p>
+      <p><a class="gold" href="./">Back to full shop</a></p>
+    </div>
+  </footer>
+
+<script>
+const API_ENDPOINTS = ["https://api.monarchofthemoon.shop/products", "https://api.monarchofthemoon.shop/api/products", "https://api.monarchofthemoon.shop/catalog", "https://api.monarchofthemoon.shop/items"];
+let PRODUCTS = [];
+let currentIdx = 0;
+let mode = 'tilt';
+let rotX = 0, rotY = 0, panX = 0, panY = 0, zoom = 1;
+let dragging = false, startX = 0, startY = 0;
+let orbitActive = false, orbitFrame = null, orbitT = 0;
+
+const viewport = document.getElementById('viewport');
+const product3d = document.getElementById('product3d');
+const mainImg = document.getElementById('mainImg');
+const sheen = document.getElementById('sheen');
+const zoomSlider = document.getElementById('zoomSlider');
+const zoomLabel = document.getElementById('zoomLabel');
+
+function normalizeProduct(p, i) {
+  const id = String(p.id || p.slug || p.handle || p.product_id || `item-${i+1}`);
+  const title = p.title || p.name || `Artifact #${i+1}`;
+
+  let price = p.price_formatted || p.display_price || p.price || p.min_price || p.retail_price || '';
+  if (price === '' && typeof p.price_cents === 'number') price = `$${(p.price_cents / 100).toFixed(2)} CAD`;
+  else if (price === '' && Array.isArray(p.variants) && p.variants[0]) {
+    const v0 = p.variants[0];
+    if (typeof v0.price_cents === 'number') price = `$${(v0.price_cents / 100).toFixed(2)} CAD`;
+    else price = v0.price || v0.retail_price || '';
+  }
+  if (typeof price === 'number') price = price > 500 ? `$${(price / 100).toFixed(2)} CAD` : `$${price.toFixed(2)} CAD`;
+  else if (price && !String(price).includes('$')) price = `$${price} CAD`;
+
+  const imgs = [];
+  const addImg = (v) => {
+    if (!v) return;
+    if (typeof v === 'string' && !imgs.includes(v)) imgs.push(v);
+    else if (typeof v === 'object') {
+      const u = v.url || v.src || v.preview_url || v.thumbnail_url || v.image;
+      if (typeof u === 'string' && !imgs.includes(u)) imgs.push(u);
+    }
+  };
+  ['image', 'thumbnail', 'thumbnail_url', 'img', 'photo', 'preview_url'].forEach(k => addImg(p[k]));
+  ['images', 'mockups', 'gallery', 'photos', 'files'].forEach(k => Array.isArray(p[k]) && p[k].forEach(addImg));
+  if (Array.isArray(p.variants)) {
+    p.variants.forEach(v => {
+      addImg(v.image || v.preview_url || v.thumbnail_url);
+      if (Array.isArray(v.images)) v.images.forEach(addImg);
+      if (Array.isArray(v.files)) v.files.forEach(addImg);
+    });
+  }
+
+  const desc = String(p.description || p.subtitle || 'Original moonlit tarot merchandise printed to order.').replace(/<[^>]+>/g, ' ').trim();
+  const url = p.url || `product.html?p=${encodeURIComponent(id)}`;
+  return { id, title, price, description: desc.length > 240 ? desc.slice(0, 237) + '...' : desc, url, images: imgs };
+}
+
+function applyTransform() {
+  product3d.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${zoom}) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+  const sx = 50 + rotY * 1.6;
+  const sy = 50 - rotX * 1.6;
+  sheen.style.background = `radial-gradient(circle at ${sx}% ${sy}%, rgba(212,175,55,0.28), transparent 60%)`;
+  zoomSlider.value = zoom;
+  zoomLabel.textContent = zoom.toFixed(1) + 'x';
+}
+
+function resetView() {
+  rotX = 0; rotY = 0; panX = 0; panY = 0; zoom = 1;
+  applyTransform();
+}
+
+function renderProduct(idx) {
+  if (!PRODUCTS.length) return;
+  currentIdx = (idx + PRODUCTS.length) % PRODUCTS.length;
+  const p = PRODUCTS[currentIdx];
+
+  document.getElementById('counter').textContent = `Piece ${currentIdx + 1} of ${PRODUCTS.length}`;
+  document.getElementById('prodTitle').textContent = p.title;
+  document.getElementById('prodPrice').textContent = p.price || '';
+  document.getElementById('prodDesc').textContent = p.description || '';
+  document.getElementById('prodLink').href = p.url;
+
+  const imgs = p.images.length ? p.images : [''];
+  mainImg.src = imgs[0];
+  mainImg.alt = p.title;
+
+  const anglesBar = document.getElementById('anglesBar');
+  anglesBar.innerHTML = '';
+  if (imgs.length > 1) {
+    imgs.forEach((src, i) => {
+      const t = document.createElement('img');
+      t.src = src;
+      t.className = 'angle-thumb' + (i === 0 ? ' active' : '');
+      t.alt = `${p.title} angle ${i + 1}`;
+      t.onclick = () => {
+        mainImg.src = src;
+        anglesBar.querySelectorAll('.angle-thumb').forEach((el, j) => el.classList.toggle('active', j === i));
+      };
+      anglesBar.appendChild(t);
+    });
+  }
+
+  document.querySelectorAll('.strip-item').forEach((el, i) => {
+    el.classList.toggle('active', i === currentIdx);
+    if (i === currentIdx) el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  });
+  resetView();
+}
+
+function renderStrip() {
+  const strip = document.getElementById('strip');
+  strip.innerHTML = '';
+  PRODUCTS.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'strip-item' + (i === currentIdx ? ' active' : '');
+    const thumb = p.images[0] || '';
+    card.innerHTML = `<img src="${thumb}" alt="${p.title.replace(/"/g, '&quot;')}" loading="lazy" /><span>${p.title}</span>`;
+    card.onclick = () => renderProduct(i);
+    strip.appendChild(card);
+  });
+}
+
+viewport.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.nav-btn')) return;
+  dragging = true;
+  orbitActive = false;
+  document.getElementById('autoOrbit').classList.remove('active');
+  startX = e.clientX;
+  startY = e.clientY;
+  viewport.setPointerCapture(e.pointerId);
+});
+
+viewport.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  const dx = e.clientX - startX;
+  const dy = e.clientY - startY;
+  startX = e.clientX;
+  startY = e.clientY;
+  if (mode === 'pan' || zoom > 1.35) {
+    panX += dx;
+    panY += dy;
+  } else {
+    rotY = Math.max(-35, Math.min(35, rotY + dx * 0.35));
+    rotX = Math.max(-35, Math.min(35, rotX - dy * 0.35));
+  }
+  applyTransform();
+});
+
+viewport.addEventListener('pointerup', () => { dragging = false; });
+viewport.addEventListener('pointercancel', () => { dragging = false; });
+
+viewport.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  zoom = Math.max(1, Math.min(3.5, zoom - e.deltaY * 0.0015));
+  if (zoom === 1) { panX = 0; panY = 0; }
+  applyTransform();
+}, { passive: false });
+
+zoomSlider.addEventListener('input', (e) => {
+  zoom = parseFloat(e.target.value);
+  if (zoom === 1) { panX = 0; panY = 0; }
+  applyTransform();
+});
+
+document.getElementById('modeTilt').onclick = () => {
+  mode = 'tilt';
+  document.getElementById('modeTilt').classList.add('active');
+  document.getElementById('modePan').classList.remove('active');
+};
+document.getElementById('modePan').onclick = () => {
+  mode = 'pan';
+  document.getElementById('modePan').classList.add('active');
+  document.getElementById('modeTilt').classList.remove('active');
+};
+document.getElementById('resetView').onclick = resetView;
+document.getElementById('prevBtn').onclick = () => renderProduct(currentIdx - 1);
+document.getElementById('nextBtn').onclick = () => renderProduct(currentIdx + 1);
+
+document.getElementById('autoOrbit').onclick = function() {
+  orbitActive = !orbitActive;
+  this.classList.toggle('active', orbitActive);
+  if (orbitActive) {
+    const tick = () => {
+      if (!orbitActive) return;
+      orbitT += 0.025;
+      rotY = Math.sin(orbitT) * 20;
+      rotX = Math.cos(orbitT * 0.7) * 8;
+      applyTransform();
+      orbitFrame = requestAnimationFrame(tick);
+    };
+    tick();
+  } else if (orbitFrame) {
+    cancelAnimationFrame(orbitFrame);
+  }
+};
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft') renderProduct(currentIdx - 1);
+  if (e.key === 'ArrowRight') renderProduct(currentIdx + 1);
+});
+
+async function loadLiveCatalog() {
+  for (const url of API_ENDPOINTS) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const data = await res.json();
+      const arr = Array.isArray(data) ? data : (data.products || data.items || data.catalog || data.data || []);
+      if (Array.isArray(arr) && arr.length) {
+        PRODUCTS = arr.map(normalizeProduct);
+        renderStrip();
+        renderProduct(0);
+        return;
+      }
+    } catch (e) {}
+  }
+  document.getElementById('counter').textContent = 'Catalog unavailable';
+  document.getElementById('prodTitle').textContent = 'Could not reach live API';
+  document.getElementById('prodDesc').textContent = 'Tried: ' + API_ENDPOINTS.join(', ');
+}
+loadLiveCatalog();
+</script>
+</body>
+</html>
