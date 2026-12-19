@@ -109,5 +109,8 @@
     if (!items.length) { $('mcTitle').textContent = 'Products unavailable right now'; return; }
     items.forEach((p, i) => { const t = document.createElement('img'); t.src = p.images[0]; t.alt = p.title; t.loading = 'lazy'; if (!i) t.className = 'active'; t.onclick = () => show(i); $('mcStrip').appendChild(t); });
     show(0);
+    let auto = setInterval(() => show(idx + 1), 4500);
+    const stopAuto = () => { if (auto) { clearInterval(auto); auto = null; } };
+    ["pointerdown", "wheel", "click", "input"].forEach(e => wrap.addEventListener(e, stopAuto, { once: true }));
   })();
 })();
