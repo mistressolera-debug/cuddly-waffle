@@ -196,3 +196,25 @@ document.addEventListener('DOMContentLoaded', () => {
   const page = document.body.dataset.page;
   ({ grid: renderGrid, product: renderProduct, cart: renderCart, success: renderSuccess }[page] || (() => {}))();
 });
+
+/* MOTM-SPARKLE */
+(() => {
+  let last = 0;
+  const chars = ['✦', '✧', '⋆', '·'], colors = ['#f6e27a', '#d4af37', '#e9d5ff', '#ffffff'];
+  document.addEventListener('pointerover', e => {
+    const el = e.target.closest('a,button,.btn,.mc-btn,.mc-cta,.mc-arr');
+    if (!el || Date.now() - last < 90) return;
+    last = Date.now();
+    const r = el.getBoundingClientRect();
+    for (let i = 0; i < 6; i++) {
+      const s = document.createElement('span');
+      s.className = 'motm-sp'; s.textContent = chars[i % 4]; s.style.color = colors[i % 4];
+      s.style.left = (r.left + Math.random() * r.width) + 'px';
+      s.style.top = (r.top + Math.random() * r.height) + 'px';
+      s.style.setProperty('--dx', ((Math.random() - .5) * 44) + 'px');
+      s.style.setProperty('--dy', (-10 - Math.random() * 28) + 'px');
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 780);
+    }
+  });
+})();

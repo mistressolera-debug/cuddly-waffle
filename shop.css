@@ -74,3 +74,21 @@ footer a{color:var(--gold)}
 footer p{margin:4px 0}
 
 footer .links{font-size:.88rem}footer .links a{color:var(--gold);text-decoration:none}footer .links a:hover{text-decoration:underline}
+
+/* MOTM-SPARKLE */
+a, button, .btn, .mc-btn, .mc-cta, .mc-arr { transition: box-shadow .22s ease, text-shadow .22s ease, filter .22s ease; }
+a:not(.mc-cta):not(.btn):hover { text-shadow: 0 0 10px rgba(212,175,55,.85), 0 0 22px rgba(168,85,247,.5); filter: brightness(1.14); }
+button:hover, .btn:hover, .mc-btn:hover, .mc-cta:hover, .mc-arr:hover, .cartlink:hover {
+  box-shadow: 0 0 15px rgba(212,175,55,.65), 0 0 30px rgba(139,92,246,.4) !important;
+  filter: brightness(1.1);
+}
+.motm-sp {
+  position: fixed; pointer-events: none; z-index: 99999; font-size: 13px; line-height: 1;
+  text-shadow: 0 0 8px #d4af37, 0 0 16px #a855f7;
+  animation: motmSp .75s ease-out forwards;
+}
+@keyframes motmSp {
+  0% { opacity: 0; transform: translate(-50%,-50%) scale(.3) rotate(0deg); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15) rotate(120deg); }
+}
